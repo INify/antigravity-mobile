@@ -140,22 +140,17 @@ fun TerminalRunningIndicator(
     size: Dp = 12.dp,
     color: Color = AntigravityTheme.colors.accentGreen
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "TerminalCaretBlink")
-    val caretAlphaState = infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 0f,
-        animationSpec = infiniteRepeatable(
-            animation = keyframes {
-                durationMillis = 1050
-                1f at 0
-                1f at 577   // 55% 持续完全可见
-                0f at 578   // 阶跃清脆跳动熄灭
-                0f at 1050
-            },
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "CaretAlpha"
-    )
+    val caretVisibleState = androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf(true)
+    }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        while (true) {
+            caretVisibleState.value = true
+            kotlinx.coroutines.delay(578L)
+            caretVisibleState.value = false
+            kotlinx.coroutines.delay(472L)
+        }
+    }
     val promptPath = androidx.compose.runtime.remember { Path() }
 
     Canvas(modifier = modifier.size(size)) {
@@ -174,10 +169,9 @@ fun TerminalRunningIndicator(
         drawPath(promptPath, color = color, style = stroke)
 
         // 2. 闪烁下划线光标 _
-        val caretAlpha = caretAlphaState.value
-        if (caretAlpha > 0.05f) {
+        if (caretVisibleState.value) {
             drawLine(
-                color = color.copy(alpha = caretAlpha),
+                color = color,
                 start = Offset(8.3f * scale, 10.8f * scale),
                 end = Offset(12.3f * scale, 10.8f * scale),
                 strokeWidth = stroke.width,
@@ -301,26 +295,24 @@ fun DraftBadge(modifier: Modifier = Modifier) {
 fun UnreadDot(modifier: Modifier = Modifier) {
     val colors = AntigravityTheme.colors
     val accentBlue = colors.accentBlue
-    val infiniteTransition = rememberInfiniteTransition(label = "UnreadPulseTransition")
-
-    val pulseScaleState = infiniteTransition.animateFloat(
+    val pulseScaleState = rememberThrottledInfiniteFloat(
         initialValue = 1.0f,
         targetValue = 1.55f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1400, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "PulseScale"
+        durationMillis = 1400,
+        repeatMode = RepeatMode.Restart,
+        easing = FastOutSlowInEasing,
+        targetFps = 20,
+        maxCycles = 3
     )
 
-    val pulseAlphaState = infiniteTransition.animateFloat(
+    val pulseAlphaState = rememberThrottledInfiniteFloat(
         initialValue = 0.35f,
         targetValue = 0.02f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1400, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "PulseAlpha"
+        durationMillis = 1400,
+        repeatMode = RepeatMode.Restart,
+        easing = FastOutSlowInEasing,
+        targetFps = 20,
+        maxCycles = 3
     )
 
     Canvas(modifier = modifier.size(16.dp)) {

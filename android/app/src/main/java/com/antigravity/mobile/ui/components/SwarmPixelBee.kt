@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.antigravity.mobile.data.model.*
@@ -180,19 +181,15 @@ fun SwarmPixelBeeSprite(
         }
     }
 
-    val bobOffset = if (bobbing) {
-        val infinite = rememberInfiniteTransition(label = "beeBob")
-        val v by infinite.animateFloat(
-            initialValue = 0f,
-            targetValue = -2.2f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(950, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse
-            ),
-            label = "beeBobY"
-        )
-        v
-    } else 0f
+    val bobOffsetState = rememberThrottledInfiniteFloat(
+        initialValue = 0f,
+        targetValue = -2.2f,
+        durationMillis = 950,
+        repeatMode = RepeatMode.Reverse,
+        easing = FastOutSlowInEasing,
+        targetFps = 24,
+        enabled = bobbing
+    )
 
     val bitmap = remember(name, pose, frame) {
         PixelBeeBitmapCache.getBitmap(name, pose, if (pose == SwarmBeePose.WORKING) frame else 0)
@@ -212,7 +209,9 @@ fun SwarmPixelBeeSprite(
             colorFilter = grayscaleFilter,
             modifier = Modifier
                 .fillMaxSize()
-                .offset(y = bobOffset.dp)
+                .graphicsLayer {
+                    translationY = bobOffsetState.value * density
+                }
                 .rotate(if (isTilted) -14f else 0f)
                 .alpha(if (isRetired) 0.36f else 1f)
         )

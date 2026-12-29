@@ -369,24 +369,23 @@ internal fun BankedResetsVaultSection(
         animationSpec = tween(durationMillis = 480),
         label = "vaultGlowAlpha"
     )
-    val infiniteTransition = rememberInfiniteTransition(label = "vaultFloat")
-    val floatOffset by infiniteTransition.animateFloat(
+    val floatOffsetState = rememberThrottledInfiniteFloat(
         initialValue = 0f,
         targetValue = -3.2f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1700, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "vaultCoinFloat"
+        durationMillis = 1700,
+        repeatMode = RepeatMode.Reverse,
+        easing = FastOutSlowInEasing,
+        targetFps = 24,
+        enabled = isOpen
     )
-    val starPulse by infiniteTransition.animateFloat(
+    val starPulseState = rememberThrottledInfiniteFloat(
         initialValue = 0.25f,
         targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1700, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "vaultStarPulse"
+        durationMillis = 1700,
+        repeatMode = RepeatMode.Reverse,
+        easing = FastOutSlowInEasing,
+        targetFps = 24,
+        enabled = isOpen
     )
 
     val doorFill = if (isDark) Color(0xFF242730) else Color(0xFFECEFF4)
@@ -517,7 +516,7 @@ internal fun BankedResetsVaultSection(
                                 .graphicsLayer {
                                     scaleX = coinScale
                                     scaleY = coinScale
-                                    translationY = (if (coinPopped) floatOffset else 3f) * density
+                                    translationY = (if (coinPopped) floatOffsetState.value else 3f) * density
                                     alpha = if (coinPopped) 1f else 0.58f
                                 }
                                 .clip(CircleShape)
@@ -624,6 +623,7 @@ internal fun BankedResetsVaultSection(
                                     }
                                     drawPath(p, color = accentColor.copy(alpha = a))
                                 }
+                                val starPulse = starPulseState.value
                                 drawSparkle(Offset(size.width * 0.86f, size.height * 0.16f), 5.dp.toPx(), starPulse)
                                 drawSparkle(Offset(size.width * 0.92f, size.height * 0.74f), 3.8.dp.toPx(), 1.2f - starPulse)
                                 drawSparkle(Offset(size.width * 0.16f, size.height * 0.84f), 4.2.dp.toPx(), starPulse * 0.9f)

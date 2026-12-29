@@ -1,5 +1,6 @@
 package com.antigravity.mobile.ui.screen
 
+import com.antigravity.mobile.ui.components.rememberThrottledInfiniteFloat
 import com.antigravity.mobile.ui.util.loc
 import androidx.compose.ui.semantics.Role
 import kotlinx.coroutines.flow.first
@@ -544,15 +545,13 @@ internal fun ChatScreenUiHost.ChatScreenTopBar() {
                                 val hasLiveHubActivity = totalActiveTasksAndSubs > 0 ||
                                     uiState.swarmBrief?.active == true
                                 if (showCompactTopBarBadge) {
-                                    val pulseTransition = rememberInfiniteTransition(label = "topBarTaskBadgeDot")
-                                    val dotAlphaState = pulseTransition.animateFloat(
+                                    val dotAlphaState = rememberThrottledInfiniteFloat(
                                         initialValue = 0.42f,
                                         targetValue = 1.0f,
-                                        animationSpec = infiniteRepeatable(
-                                            animation = tween(900, easing = FastOutSlowInEasing),
-                                            repeatMode = RepeatMode.Reverse
-                                        ),
-                                        label = "topBarTaskBadgeDotAlpha"
+                                        durationMillis = 900,
+                                        repeatMode = RepeatMode.Reverse,
+                                        easing = FastOutSlowInEasing,
+                                        targetFps = 20
                                     )
                                     val badgeTint = if (isSessionTurbo) colors.accentOrange else colors.accentGreen
                                     val badgeContentColor = if (isSessionTurbo) colors.accentOrange else colors.textPrimary

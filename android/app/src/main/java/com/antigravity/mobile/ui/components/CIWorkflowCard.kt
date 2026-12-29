@@ -162,15 +162,13 @@ private fun CIRunStatusGlyph(
     ) {
         when {
             st == "in_progress" -> {
-                val infinite = rememberInfiniteTransition(label = "ci_spinner")
-                val angle by infinite.animateFloat(
+                val angleState = rememberThrottledInfiniteFloat(
                     initialValue = 0f,
                     targetValue = 360f,
-                    animationSpec = infiniteRepeatable(
-                        animation = tween(durationMillis = 1350, easing = LinearEasing),
-                        repeatMode = RepeatMode.Restart
-                    ),
-                    label = "ci_spinner_angle"
+                    durationMillis = 1350,
+                    repeatMode = RepeatMode.Restart,
+                    easing = LinearEasing,
+                    targetFps = 30
                 )
                 Canvas(modifier = Modifier.size(size)) {
                     val strokePx = 2.3.dp.toPx()
@@ -180,7 +178,7 @@ private fun CIRunStatusGlyph(
                     )
                     drawArc(
                         color = orange,
-                        startAngle = angle - 90f,
+                        startAngle = angleState.value - 90f,
                         sweepAngle = 250f,
                         useCenter = false,
                         style = Stroke(width = strokePx, cap = StrokeCap.Round)

@@ -503,15 +503,13 @@ fun QuickActionChips(
         }
         val xhighRimAngleState: androidx.compose.runtime.State<Float>? =
             if (isXHighActive && isAnimatingModelChip && ValueAnimator.areAnimatorsEnabled()) {
-                val transition = rememberInfiniteTransition(label = "chip_xhigh_rim")
-                transition.animateFloat(
+                rememberThrottledInfiniteFloat(
                     initialValue = 0f,
                     targetValue = 360f,
-                    animationSpec = infiniteRepeatable(
-                        animation = tween(durationMillis = 7200, easing = LinearEasing),
-                        repeatMode = RepeatMode.Restart
-                    ),
-                    label = "chip_rim_angle"
+                    durationMillis = 7200,
+                    repeatMode = RepeatMode.Restart,
+                    easing = LinearEasing,
+                    targetFps = 24
                 )
             } else {
                 null

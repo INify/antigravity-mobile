@@ -1235,15 +1235,13 @@ private fun DesktopThinkingStepRow(
     )
 
     val textAlphaState: State<Float>? = if (isRunning) {
-        val transition = rememberInfiniteTransition(label = "thinkBreath")
-        transition.animateFloat(
+        rememberThrottledInfiniteFloat(
             initialValue = 0.55f,
             targetValue = 1.0f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse
-            ),
-            label = "thinkBreathAlpha"
+            durationMillis = 1200,
+            repeatMode = RepeatMode.Reverse,
+            easing = FastOutSlowInEasing,
+            targetFps = 20
         )
     } else {
         null
@@ -1461,15 +1459,13 @@ private fun DesktopToolStepRow(
     )
 
     val textAlphaState: State<Float>? = if (isRunning) {
-        val transition = rememberInfiniteTransition(label = "stepBreath")
-        transition.animateFloat(
+        rememberThrottledInfiniteFloat(
             initialValue = 0.55f,
             targetValue = 1.0f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse
-            ),
-            label = "stepBreathAlpha"
+            durationMillis = 1200,
+            repeatMode = RepeatMode.Reverse,
+            easing = FastOutSlowInEasing,
+            targetFps = 20
         )
     } else {
         null

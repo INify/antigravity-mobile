@@ -115,15 +115,13 @@ fun StepPlanDotSpinner(
     size: Dp = 15.dp,
     modifier: Modifier = Modifier
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "stepPlanDots")
-    val phaseState = infiniteTransition.animateFloat(
+    val phaseState = rememberThrottledInfiniteFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1400, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "stepPlanDotPhase"
+        durationMillis = 1400,
+        repeatMode = RepeatMode.Restart,
+        easing = LinearEasing,
+        targetFps = 24
     )
     val offsets = remember { floatArrayOf(0f, 0.2f / 1.4f, 0.4f / 1.4f, 0.6f / 1.4f) }
 
@@ -912,15 +910,13 @@ fun ActiveFocusToolRow(
         }
     }
 
-    val infiniteTransition = rememberInfiniteTransition(label = "focusBreath")
-    val textAlphaState = infiniteTransition.animateFloat(
+    val textAlphaState = rememberThrottledInfiniteFloat(
         initialValue = 0.62f,
         targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "focusBreathAlpha"
+        durationMillis = 1200,
+        repeatMode = RepeatMode.Reverse,
+        easing = FastOutSlowInEasing,
+        targetFps = 20
     )
 
     val focusIsRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl

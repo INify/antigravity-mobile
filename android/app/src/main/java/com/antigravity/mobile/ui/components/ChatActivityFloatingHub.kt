@@ -405,15 +405,13 @@ fun ChatActivityFloatingHub(
                     .align(Alignment.TopEnd)
                     .padding(top = 8.dp, end = 12.dp)
             ) {
-                val pulseTransition = rememberInfiniteTransition(label = "hubLiveDot")
-                val dotAlphaState = pulseTransition.animateFloat(
+                val dotAlphaState = rememberThrottledInfiniteFloat(
                     initialValue = 0.45f,
                     targetValue = 1.0f,
-                    animationSpec = infiniteRepeatable(
-                        animation = tween(900, easing = FastOutSlowInEasing),
-                        repeatMode = RepeatMode.Reverse
-                    ),
-                    label = "hubDotAlpha"
+                    durationMillis = 900,
+                    repeatMode = RepeatMode.Reverse,
+                    easing = FastOutSlowInEasing,
+                    targetFps = 20
                 )
                 val dotColor = when {
                     runningTasks.isNotEmpty() || runningSubagents.isNotEmpty() || isSwarmActive -> colors.accentGreen

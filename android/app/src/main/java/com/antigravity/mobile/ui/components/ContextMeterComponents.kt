@@ -71,15 +71,13 @@ fun ContextRingCapsule(
     }
     val shouldPulse = isRunning && (meter.isOverflow || pct >= 90.0)
     val pulseAlphaState = if (shouldPulse) {
-        val pulseTransition = rememberInfiniteTransition(label = "contextPulse")
-        pulseTransition.animateFloat(
+        rememberThrottledInfiniteFloat(
             initialValue = 1f,
             targetValue = 0.55f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 700, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse
-            ),
-            label = "contextPulseAlpha"
+            durationMillis = 700,
+            repeatMode = RepeatMode.Reverse,
+            easing = FastOutSlowInEasing,
+            targetFps = 20
         )
     } else {
         null

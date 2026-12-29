@@ -712,12 +712,13 @@ private fun HiveHoneycombSectionAndroid(
         }
     }
 
-    val infinite = rememberInfiniteTransition(label = "hiveMarch")
-    val waitPhase by infinite.animateFloat(
+    val waitPhaseState = rememberThrottledInfiniteFloat(
         initialValue = 0f,
         targetValue = 16f,
-        animationSpec = infiniteRepeatable(tween(1000, easing = LinearEasing)),
-        label = "waitDash"
+        durationMillis = 1000,
+        repeatMode = RepeatMode.Restart,
+        easing = LinearEasing,
+        targetFps = 24
     )
 
     BoxWithConstraints(
@@ -926,7 +927,7 @@ private fun HiveHoneycombSectionAndroid(
                                 style = Stroke(
                                     width = 1.6f * pxPerDp,
                                     cap = StrokeCap.Round,
-                                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f * pxPerDp, 4f * pxPerDp), waitPhase * pxPerDp)
+                                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f * pxPerDp, 4f * pxPerDp), waitPhaseState.value * pxPerDp)
                                 )
                             )
                             val arrow = createArrowhead(ends.second, ctrl, 7.5f * pxPerDp)

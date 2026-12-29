@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -1047,15 +1048,22 @@ private fun OverviewTaskIndicatorAndroid(state: SwarmTaskBucketState, modifier: 
             }
         }
         SwarmTaskBucketState.RUNNING -> {
-            val infinite = rememberInfiniteTransition(label = "spinTask")
-            val angle by infinite.animateFloat(
+            val angleState = rememberThrottledInfiniteFloat(
                 initialValue = 0f,
                 targetValue = 360f,
-                animationSpec = infiniteRepeatable(tween(1150, easing = LinearEasing)),
-                label = "spinDeg"
+                durationMillis = 1150,
+                repeatMode = RepeatMode.Restart,
+                easing = LinearEasing,
+                targetFps = 30
             )
             val col = SwarmColors.accent(isDark)
-            Canvas(modifier = modifier.size(14.dp).rotate(angle)) {
+            Canvas(
+                modifier = modifier
+                    .size(14.dp)
+                    .graphicsLayer {
+                        rotationZ = angleState.value
+                    }
+            ) {
                 drawArc(color = col, startAngle = 0f, sweepAngle = 260f, useCenter = false, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
             }
         }
